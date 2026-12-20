@@ -68,4 +68,208 @@
 
     @keyframes swipeAcross {
       0% {
-        transform: translate3
+        transform: translate3d(-12%, -4%, 0) rotate(-3deg);
+      }
+      100% {
+        transform: translate3d(12%, 4%, 0) rotate(3deg);
+      }
+    }
+
+    @keyframes sheenSwipe {
+      0% {
+        transform: translateX(-45%);
+      }
+      50% {
+        transform: translateX(45%);
+      }
+      100% {
+        transform: translateX(-45%);
+      }
+    }
+
+    /* Respect reduced-motion accessibility settings */
+    @media (prefers-reduced-motion: reduce) {
+      .sweep-layer, .sweep-sheen {
+        animation: none;
+      }
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 540px;
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px 28px 32px;
+      box-shadow: 0 20px 50px rgba(24, 24, 27, 0.06);
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(2rem, 6vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+    }
+
+    p {
+      margin: 0 auto 28px;
+      max-width: 38ch;
+      font-size: 1.02rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    input[type="email"] {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input[type="email"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
+    }
+
+    button {
+      width: 100%;
+      padding: 14px 22px;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: inherit;
+      color: #ffffff;
+      background: var(--accent);
+      border: 0;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.1s ease;
+    }
+
+    button:hover { opacity: 0.9; }
+    button:active { transform: scale(0.99); }
+
+    .status {
+      margin-top: 12px;
+      font-size: 0.95rem;
+      color: var(--text);
+      min-height: 1.2em;
+    }
+
+    footer {
+      margin-top: 26px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: var(--text);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    @media (min-width: 560px) {
+      .card {
+        padding: 52px 44px 40px;
+      }
+
+      form {
+        flex-direction: row;
+      }
+
+      input[type="email"] {
+        flex: 1 1 auto;
+      }
+
+      button {
+        width: auto;
+        white-space: nowrap;
+        padding: 14px 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-sweep" aria-hidden="true">
+    <div class="sweep-layer"></div>
+    <div class="sweep-sheen"></div>
+  </div>
+
+  <main class="card">
+    <span class="eyebrow">Launching Soon</span>
+    <h1>Something thoughtful is on the way.</h1>
+    <p>
+      We’re putting the finishing touches on our first release. Leave your email
+      and we’ll let you know the moment the shop opens.
+    </p>
+
+    <form id="waitlist-form" action="https://formspree.io/f/xzegjrvk" method="POST">
+      <label for="email" style="position:absolute;left:-9999px;">Email address</label>
+      <input id="email" name="email" type="email" required placeholder="you@example.com" />
+      <button type="submit">Notify me</button>
+    </form>
+
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+
+    <footer>
+      Questions? <a href="mailto:hello@soluskin.co.uk">hello@soluskin.co.uk</a>
+    </footer>
+  </main>
+
+  <script>
+    const form = document.getElementById("waitlist-form");
+    const status = document.getElementById("status");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      status.textContent = "Sending...";
+
+      try {
+        const res = await fetch(form.action, {
+          method: "POST",
+          body: new FormData(form),
+          headers: { Accept: "application/json" }
+        });
+
+        if (res.ok) {
+          form.reset();
+          status.textContent = "You’re on the list — we’ll be in touch at launch.";
+        } else {
+          status.textContent = "Couldn’t submit just now. Please try again.";
+        }
+      } catch {
+        status.textContent = "Network error. Please try again.";
+      }
+    });
+  </script>
+</body>
+</html>
